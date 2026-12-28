@@ -38,6 +38,11 @@ on:
         required: false
         type: boolean
         default: false
+      runs_on:
+        description: "Runner label for all jobs in the release workflow (e.g., 'ubuntu-24.04'). Defaults to ubuntu-latest; pin it when a build needs system libraries that newer ubuntu-latest images no longer ship."
+        required: false
+        type: string
+        default: "ubuntu-latest"
 
 permissions:
   contents: read
@@ -52,7 +57,7 @@ concurrency:
 jobs:
   pre-release:
     name: Pre-release Check
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs_on }}
 
     steps:
       - name: Harden Runner
@@ -334,7 +339,7 @@ jobs:
       contents: write
     outputs:
       hashes: ${{ steps.hash.outputs.hashes }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs_on }}
     needs: pre-release
     steps:
       - name: Harden Runner
@@ -418,7 +423,7 @@ jobs:
     needs: [build, provenance]
     permissions:
       actions: read
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs_on }}
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@20cf305ff2072d973412fa9b1e3a4f227bda3c76 # v2.14.0
@@ -445,7 +450,7 @@ jobs:
     needs: [build, extend-artifact-retention]
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs_on }}
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@20cf305ff2072d973412fa9b1e3a4f227bda3c76 # v2.14.0
